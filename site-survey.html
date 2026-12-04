@@ -74,17 +74,6 @@ textarea{min-height:110px;resize:vertical}
 .head-row span:nth-child(3){min-width:96px;text-align:center;margin-right:12px}
 @media (max-width:640px){.head-row{display:none}}
 .noList{margin:0 0 10px;padding-left:18px;color:var(--no);font-size:14px}
-.sign{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.sign .box{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--card)}
-.sign .box b{display:block;margin-bottom:6px}
-.sig{margin-top:8px}
-.sig .pad-wrap{position:relative;border:1px dashed #b8c0d0;border-radius:6px;background:#fff;height:90px}
-.sig canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;border-radius:6px}
-.sig .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#a0a8b8;font-size:13px;pointer-events:none}
-.sig .ph.hide{display:none}
-.sig .tools{display:flex;justify-content:flex-end;margin-top:4px}
-.sig .tools button{font:inherit;font-size:12px;border:0;background:none;color:var(--muted);cursor:pointer;text-decoration:underline}
-@media print{.sig .tools,.sig .ph{display:none}.sig .pad-wrap{border-style:solid}}
 .dock{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line)}
 .dock .in{max-width:900px;margin:0 auto;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .prog{flex:1;min-width:160px}
@@ -124,13 +113,6 @@ textarea{min-height:110px;resize:vertical}
   .row .tog{grid-area:g} .row .memo{grid-area:m;min-width:0}
   .row .memo input{padding:3px 8px;height:30px;font-size:12px}
   .tog button{min-width:34px;min-height:28px;height:28px;font-size:12px;padding:2px 5px;line-height:1}
-  /* 서명: PC처럼 2열 바둑판 (점검자 확인 | 매장 확인) */
-  .sign{gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .sign .box{padding:8px;min-width:0}
-  .sign .box b{font-size:14px;margin-bottom:4px}
-  .sign .box input{padding:6px 8px;height:34px}
-  .sig .pad-wrap{height:100px}
-  .sig .tools button{font-size:14px;padding:6px 0}
   .dock .in{padding:8px 12px calc(8px + env(safe-area-inset-bottom));gap:8px}
   .prog{flex-basis:100%}
   .btn-print{display:none}
@@ -170,17 +152,10 @@ textarea{min-height:110px;resize:vertical}
   <div class="pad">
     <div id="noAuto"></div>
     <textarea data-k="memo" placeholder="추가로 필요한 조치(공유기 추가, 랜선 가설 등)를 적어 주세요."></textarea>
+    <span class="pho" data-ph="memo"><label class="pho-btn">사진 첨부 <span class="pho-cnt"></span><input type="file" accept="image/*" multiple hidden></label><span class="pho-list"></span></span>
   </div>
 </div>
 
-<div class="sign">
-  <div class="box"><b>점검자 확인</b><input type="text" data-k="sign.inspector" placeholder="성명">
-    <div class="sig" data-sig="inspector"><div class="pad-wrap"><canvas></canvas><div class="ph">여기에 서명하세요</div></div>
-    <div class="tools"><button type="button">지우기</button></div></div></div>
-  <div class="box"><b>매장 확인</b><input type="text" data-k="sign.store" placeholder="성명">
-    <div class="sig" data-sig="store"><div class="pad-wrap"><canvas></canvas><div class="ph">여기에 서명하세요</div></div>
-    <div class="tools"><button type="button">지우기</button></div></div></div>
-</div>
 <button class="btn pri save-big js-save" type="button">저장하기</button>
 </div>
 
@@ -241,8 +216,8 @@ document.querySelectorAll('[data-k]').forEach(el=>{
 });
 document.getElementById('btnReset').onclick=()=>{
   if(!confirm('모든 체크와 입력값을 지울까요?')) return;
-  S={st:{},f:{},sig:{}}; save(); savePhotos(); document.querySelectorAll('[data-k]').forEach(el=>el.value=el.defaultValue);
-  PADS.forEach(p=>p.clear()); render();
+  S={st:{},f:{}}; save(); savePhotos(); document.querySelectorAll('[data-k]').forEach(el=>el.value=el.defaultValue);
+  render();
 };
 
 // ===== 사진 첨부 (항목당 최대 10장, 기기 안에서 줄여서 보관) =====
@@ -289,35 +264,6 @@ document.addEventListener('click',e=>{
   if(del){const id=del.closest('.pho').dataset.ph; if(!confirm('이 사진을 삭제할까요?')) return;
     S.photos[id].splice(+del.dataset.i,1); savePhotos(); renderPhotos(); return;}
   const im=e.target.closest('.pho-th img'); if(im){const w=window.open(); if(w) w.document.write(`<img src="${im.src}" style="max-width:100%">`);}
-});
-
-// 서명 패드 (마우스·터치·펜)
-S.sig=S.sig||{};
-const PADS=[...document.querySelectorAll('.sig')].map(box=>{
-  const key=box.dataset.sig, cv=box.querySelector('canvas'), ph=box.querySelector('.ph'), ctx=cv.getContext('2d');
-  let drawing=false, last=null;
-  function size(){
-    const r=cv.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
-    cv.width=Math.round(r.width*dpr); cv.height=Math.round(r.height*dpr);
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    ctx.lineWidth=2.2; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle='#111';
-    restore();
-  }
-  function restore(){
-    ctx.clearRect(0,0,cv.width,cv.height);
-    const d=S.sig[key]; ph.classList.toggle('hide',!!d);
-    if(d){const img=new Image(); img.onload=()=>{const r=cv.getBoundingClientRect(); ctx.drawImage(img,0,0,r.width,r.height);}; img.src=d;}
-  }
-  const pt=e=>{const r=cv.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top};};
-  cv.addEventListener('pointerdown',e=>{drawing=true; last=pt(e); cv.setPointerCapture(e.pointerId); ph.classList.add('hide');
-    ctx.beginPath(); ctx.arc(last.x,last.y,1.1,0,Math.PI*2); ctx.fillStyle='#111'; ctx.fill();});
-  cv.addEventListener('pointermove',e=>{if(!drawing) return; const p=pt(e);
-    ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); last=p;});
-  const end=()=>{if(!drawing) return; drawing=false; S.sig[key]=cv.toDataURL('image/png'); save();};
-  cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
-  box.querySelector('.tools button').onclick=()=>{delete S.sig[key]; save(); restore();};
-  window.addEventListener('resize',size); size();
-  return {clear(){restore();}};
 });
 
 // ===== 서버 제출 (Google Apps Script 웹앱) =====
@@ -368,6 +314,12 @@ async function makePdf() {
       doc.addImage(c.toDataURL('image/jpeg', 0.85), 'JPEG', 0, 0, c.width, c.height);
     }
   }
+  const extra = (S.photos || {}).memo || [];   // 추가 조치사항 사진
+  for (let i = 0; i < extra.length; i++) {
+    const c = await photoSheet(`추가 조치사항 — 사진 ${i + 1}`, extra[i]);
+    doc.addPage([c.width, c.height], c.width > c.height ? 'l' : 'p');
+    doc.addImage(c.toDataURL('image/jpeg', 0.85), 'JPEG', 0, 0, c.width, c.height);
+  }
   return doc.output('datauristring').split(',')[1];   // base64만 전송
 }
 
@@ -389,7 +341,6 @@ async function doSave() {
   if (!(S.f.store || document.querySelector('[data-k="store"]').value).trim()) { showToast('매장명을 입력해 주세요.', false); return; }
   const left = ITEMS.filter(([n]) => !S.st[n]).length;
   if (left && !confirm(`확인 여부를 선택하지 않은 항목이 ${left}개 있습니다. 그대로 저장할까요?`)) return;
-  if (!S.sig.inspector || !S.sig.store) { if (!confirm('서명이 비어 있는 칸이 있습니다. 그대로 저장할까요?')) return; }
 
   if (!S.pendingId) { S.pendingId = newId(); save(); }   // 재시도해도 같은 ID → 서버에서 중복 저장 안 함
   const val = k => (S.f[k] != null ? S.f[k] : (document.querySelector(`[data-k="${k}"]`) || {}).value || '');
