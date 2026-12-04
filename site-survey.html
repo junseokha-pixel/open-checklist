@@ -24,10 +24,14 @@ body{margin:0;background:var(--bg);color:var(--ink);
   font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-size:15px;line-height:1.45}
 .wrap{max-width:900px;margin:0 auto;padding:16px 16px 110px}
 .brand{display:flex;justify-content:flex-start;margin:4px 0 6px}
-.brand img{height:56px;width:auto;background:#fff;border-radius:6px;padding:4px 8px}
+.brand img{height:40px;width:auto}
+.brand .logo-d{display:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .logo-l{display:none} :root:not([data-theme="light"]) .logo-d{display:block}}
+:root[data-theme="dark"] .logo-l{display:none} :root[data-theme="dark"] .logo-d{display:block}
 header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;
   border-bottom:3px solid var(--navy);padding-bottom:8px;margin:8px 0 16px}
-h1{font-size:26px;margin:0}
+@font-face{font-family:"Pretendard Title";font-weight:700;font-display:swap;src:url("fonts/Pretendard-Bold.subset.woff2") format("woff2")}
+h1{font-size:26px;margin:0;font-family:"Pretendard Title","Pretendard",system-ui,sans-serif;font-weight:700;letter-spacing:-.5px}
 header p{margin:0;color:var(--muted);font-size:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:14px 0;overflow:hidden}
 .bar{background:var(--navy);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px}
@@ -46,8 +50,18 @@ textarea{min-height:110px;resize:vertical}
 .row:first-child{border-top:0}
 .row .no{font-weight:700;color:var(--muted);text-align:center;font-size:14px}
 .row .t{font-weight:600}
-.row.sub .t{font-weight:400;color:var(--muted);padding-left:14px}
-.row.sub .t::before{content:"└ "}
+.row .det{display:block;white-space:pre-line;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px}
+.row .ref{display:block;white-space:pre-line;font-weight:400;font-size:12px;color:var(--accent);margin-top:2px}
+.pho{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px;font-weight:400}
+.pho-btn{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;border:1px solid var(--navy);color:var(--navy);
+  background:var(--card);border-radius:5px;padding:5px 9px;cursor:pointer}
+.pho-th{position:relative;display:inline-block}
+.pho-th img{width:56px;height:56px;object-fit:cover;border-radius:4px;border:1px solid var(--line);display:block;cursor:zoom-in}
+.pho-del{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;border:0;background:var(--no);color:#fff;
+  font-size:14px;line-height:22px;padding:0;cursor:pointer}
+.pho-note{font-size:12px;color:var(--muted)}
+@media print{.pho-btn,.pho-del{display:none}}
+.grp{background:var(--soft);color:var(--accent);font-weight:700;font-size:13px;padding:6px 12px;border-top:1px solid var(--line)}
 .row.st-y{background:var(--ok-soft)} .row.st-n{background:var(--no-soft)}
 .tog{display:flex;gap:4px;margin-right:12px}
 .tog button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--muted);
@@ -90,7 +104,7 @@ textarea{min-height:110px;resize:vertical}
 /* ===== 모바일 ===== */
 @media (max-width:640px){
   .wrap{padding:12px 12px calc(92px + env(safe-area-inset-bottom))}
-  .brand img{height:40px;padding:3px 6px}
+  .brand img{height:30px}
   header{margin:4px 0 12px;gap:2px} h1{font-size:22px} header p{font-size:13px;width:100%}
   .card{margin:10px 0}
   .bar{padding:10px 12px;flex-wrap:wrap;row-gap:2px} .bar h2{font-size:15px}
@@ -106,7 +120,7 @@ textarea{min-height:110px;resize:vertical}
   input[type=text],input[type=date],textarea,.row input{font-size:16px;padding:9px 10px}
   .row{grid-template-columns:30px auto 1fr;grid-template-areas:"n t t" ". g m";gap:8px;padding:12px}
   .row .no{grid-area:n;text-align:left;align-self:start;padding-top:1px}
-  .row .t{grid-area:t;font-size:15px} .row.sub .t{padding-left:4px}
+  .row .t{grid-area:t;font-size:15px}
   .row .tog{grid-area:g} .row .memo{grid-area:m;min-width:0}
   .row .memo input{padding:3px 8px;height:30px;font-size:12px}
   .tog button{min-width:34px;min-height:28px;height:28px;font-size:12px;padding:2px 5px;line-height:1}
@@ -130,7 +144,7 @@ textarea{min-height:110px;resize:vertical}
 </head>
 <body>
 <div class="wrap">
-<div class="brand"><img src="common-eats.webp" alt="COMMON EATS"></div>
+<div class="brand"><img class="logo-l" src="ishopcare-logo.png" alt="iShopCare"><img class="logo-d" src="ishopcare-logo-dark.png" alt="iShopCare"></div>
 <header>
   <h1>현장 설치 체크리스트</h1>
   <p>현장 점검 및 기기·시스템 세팅 확인서</p>
@@ -138,7 +152,7 @@ textarea{min-height:110px;resize:vertical}
 
 <div class="card">
   <div class="info">
-    <label>매장명</label><div><input type="text" data-k="store" value="COMMON EATS"></div>
+    <label>매장명</label><div><input type="text" data-k="store"></div>
     <label>점검<wbr>일자</label><div><input type="date" data-k="date"></div>
     <label>매장 담당자</label><div><input type="text" data-k="owner"></div>
     <label>설치 담당자</label><div><input type="text" data-k="installer"></div>
@@ -147,7 +161,7 @@ textarea{min-height:110px;resize:vertical}
 
 <div class="card">
   <div class="bar"><h2>현장 체크사항</h2><span class="cnt" id="cnt"></span></div>
-  <div class="head-row"><span>No.</span><span>현장 체크사항</span><span>확인 여부</span><span>비고 / 특이사항</span></div>
+  <div class="head-row"><span>No.</span><span>점검 항목 / 세부 확인 기준</span><span>확인 여부</span><span>비고 / 특이사항</span></div>
   <div id="list"></div>
 </div>
 
@@ -180,35 +194,28 @@ textarea{min-height:110px;resize:vertical}
 </div>
 
 <script>
+// [번호, 점검 항목, 구분, 세부 세팅 및 확인 기준, 참고(특이사항)]
 const ITEMS=[
- ['1','테블릿, 키오스크 설치 위치체크'],
- ['1-1','카운터 타공 체크(전원선 연결)'],
- ['2','전원 콘센트 여분 체크'],
- ['3','WIFI유무 체크(없을 경우 공유기 추가 필요)'],
- ['4','KDS 사용시 WIFI 거리'],
- ['4-1','KDS 설치 위치 및 전원 연결 유무'],
- ['4-2','KDS 위치 발열 부분 체크(냉장고 위 또는 뜨거운 기기 체크)'],
- ['5','메뉴 및 옵션 상품 구성(메뉴확인)'],
- ['5-1','KIOSK용 이미지 사진'],
- ['6','KIOSK 설치 위치 렌선 가설 체크'],
- ['7','배달 사용 유무'],
- ['8','상품권 사용 유무'],
- ['9','기타 결제 및 포인트 사용 유무'],
- ['9-1','각종 할인 결제 기능 체크'],
- ['9-2','통신사 할인 여부 체크'],
- ['10','모바일(APP) 주문 사용 유무'],
- ['11','대시보드 사용(본사, 가맹점)'],
- ['12','바코드 사용 유무(상품별 검색)']
+ ['1','배달대행사 사용 여부 확인','온보딩 시트','컴포즈 매장세팅(한판정리) >\n배달정보 탭에서 부릉/생각대로/바로고/젠딜리/Big4 외 사용 여부 확인','매장 기준이 아닌 대행사 단위로 분류'],
+ ['2','젠딜리 인증코드 확보','온보딩 시트','젠딜리 사용 매장의 경우 시트 내 고정 인증코드 기재 여부 확인\n(미기재 시 해피콜/점주 사전 요청)','설치 당일 즉시 연동을 위해 필수'],
+ ['3','부릉 연동 시점 안내','사전안내','부릉 사용 매장은 영업일 기준 D+1 (다음 영업일 17시 이후)부터 토스포스 호출 가능함을 점주 안내','금요일 설치 시 월요일 17시부터 가능'],
+ ['4','전원 확인','매장 방문','멀티탭 자리 여분이 있는지 확인','사진 촬영'],
+ ['5','LAN 확인','매장 방문','모뎀이 아닌 공유기에 여유 포트가 있는지 확인','사진 촬영 / 공유기는 안테나가 있어야 함.\nWifi 계정 정보 확인'],
+ ['6','장비 확인','매장 방문','포스, 키오스크, 프린터 장비 대수 확인','XP나 윈7은 설치 및 관리 안 됨\n사진 촬영'],
+ ['7','키오스크 확인','매장 방문','키오스크 모델명, VAN사 및 윈도우 버전 확인\n멀티패드가 아니거나 멀티패드로 구분이 안 될 시 VCAT 사진 촬영','XP나 윈7은 설치 및 관리 안 됨\n사진 촬영'],
+ ['8','포스 확인','매장 방문','포스 모델명, 윈도우 버전 및 배달대행사 확인, 멀티패드 촬영','사진 촬영'],
+ ['9','프론트캠 확인','매장 방문','프론트캠 설치 위치, 전원부까지 길이 확인','아크릴 높이, 카운터 키오스크 전원 위치 등']
 ];
-const KEY='site-survey-v1';
+const KEY='site-survey-v2';
 let S={st:{},f:{}};
 try{const r=localStorage.getItem(KEY); if(r) S=Object.assign(S,JSON.parse(r));}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S)); return true;}catch(e){return false;}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-document.getElementById('list').innerHTML=ITEMS.map(([no,t])=>`
- <div class="row ${no.includes('-')?'sub':''}" data-id="${no}">
-  <span class="no">${no}</span><span class="t">${esc(t)}</span>
+document.getElementById('list').innerHTML=ITEMS.map(([no,t,grp,det,ref],i)=>`
+ ${i===0||ITEMS[i-1][2]!==grp?`<div class="grp">${esc(grp)}</div>`:''}
+ <div class="row" data-id="${no}">
+  <span class="no">${no}</span><span class="t">${esc(t)}<span class="det">${esc(det)}</span>${ref?`<span class="ref">※ ${esc(ref)}</span>`:''}${/촬영/.test(det+ref)?`<span class="pho" data-ph="${no}"><label class="pho-btn">사진 첨부 <span class="pho-cnt"></span><input type="file" accept="image/*" multiple hidden></label><span class="pho-list"></span></span>`:''}</span>
   <span class="tog"><button class="y" data-v="y">예</button><button class="n" data-v="n">아니오</button></span>
   <span class="memo"><input type="text" data-k="memo.${no}" placeholder="비고"></span>
  </div>`).join('');
@@ -228,6 +235,44 @@ document.getElementById('btnReset').onclick=()=>{
   S={st:{},f:{},sig:{}}; save(); document.querySelectorAll('[data-k]').forEach(el=>el.value=el.defaultValue);
   PADS.forEach(p=>p.clear()); render();
 };
+
+// ===== 사진 첨부 (항목당 최대 3장, 기기 안에서 줄여서 보관) =====
+const PHOTO_MAX=3;
+const loadImg=src=>new Promise((ok,fail)=>{const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>fail(new Error('img')); i.src=src;});
+async function shrink(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await loadImg(url), m=1024, k=Math.min(1,m/Math.max(img.width,img.height));
+    const c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    return c.toDataURL('image/jpeg',0.7);
+  } finally { URL.revokeObjectURL(url); }
+}
+function renderPhotos(){
+  const P=S.photos||{};
+  document.querySelectorAll('.pho').forEach(box=>{
+    const arr=P[box.dataset.ph]||[];
+    box.querySelector('.pho-cnt').textContent=arr.length?`(${arr.length}/${PHOTO_MAX})`:'';
+    box.querySelector('.pho-list').innerHTML=arr.map((d,i)=>
+      `<span class="pho-th"><img src="${d}" alt="첨부 사진 ${i+1}"><button class="pho-del" type="button" data-i="${i}" aria-label="사진 삭제">×</button></span>`).join('');
+  });
+}
+document.addEventListener('change',async e=>{
+  const inp=e.target.closest('.pho input[type=file]'); if(!inp) return;
+  const id=inp.closest('.pho').dataset.ph; S.photos=S.photos||{}; const arr=S.photos[id]||(S.photos[id]=[]);
+  for(const f of [...inp.files]){
+    if(arr.length>=PHOTO_MAX){showToast(`사진은 항목당 ${PHOTO_MAX}장까지 첨부할 수 있어요.`,false); break;}
+    try{arr.push(await shrink(f));}catch(_){showToast('사진을 불러오지 못했습니다.',false); continue;}
+    if(!save()){arr.pop(); save(); showToast('저장 공간이 부족해 사진을 더 첨부할 수 없습니다.',false); break;}
+  }
+  inp.value=''; renderPhotos();
+});
+document.addEventListener('click',e=>{
+  const del=e.target.closest('.pho-del');
+  if(del){const id=del.closest('.pho').dataset.ph; if(!confirm('이 사진을 삭제할까요?')) return;
+    S.photos[id].splice(+del.dataset.i,1); save(); renderPhotos(); return;}
+  const im=e.target.closest('.pho-th img'); if(im){const w=window.open(); if(w) w.document.write(`<img src="${im.src}" style="max-width:100%">`);}
+});
 
 // 서명 패드 (마우스·터치·펜)
 S.sig=S.sig||{};
@@ -288,13 +333,38 @@ async function makePdf() {
       doc.documentElement.setAttribute('data-theme', 'light');   // 다크모드여도 흰 바탕으로 저장
       const w = doc.querySelector('.wrap'); w.style.paddingBottom = '16px'; w.style.maxWidth = '900px';
       doc.querySelectorAll('[placeholder]').forEach(el => el.removeAttribute('placeholder'));   // 빈 칸 안내문구는 저장하지 않음
+      doc.querySelectorAll('.pho').forEach(box => {   // 사진은 뒤쪽 페이지에 크게 넣고, 본문에는 장수만 표시
+        const n = ((S.photos || {})[box.dataset.ph] || []).length;
+        box.innerHTML = n ? `<span class="pho-note">사진 ${n}장 첨부 (뒤 페이지 참고)</span>` : '';
+      });
     }
   });
   const { jsPDF } = window.jspdf;
   const w = canvas.width, h = canvas.height;
   const doc = new jsPDF({ orientation: 'p', unit: 'px', format: [w, h], hotfixes: ['px_scaling'], compress: true });
   doc.addImage(canvas.toDataURL('image/jpeg', 0.85), 'JPEG', 0, 0, w, h);
+  for (const [no, t] of ITEMS) {
+    const arr = (S.photos || {})[no] || [];
+    for (let i = 0; i < arr.length; i++) {
+      const c = await photoSheet(`${no}. ${t} — 사진 ${i + 1}`, arr[i]);
+      doc.addPage([c.width, c.height], c.width > c.height ? 'l' : 'p');
+      doc.addImage(c.toDataURL('image/jpeg', 0.85), 'JPEG', 0, 0, c.width, c.height);
+    }
+  }
   return doc.output('datauristring').split(',')[1];   // base64만 전송
+}
+
+// 사진 1장 = PDF 1페이지 (한글 제목은 그림으로 그려 넣음)
+async function photoSheet(caption, src) {
+  const img = await loadImg(src), W = 1200, pad = 40, capH = 60;
+  const k = Math.min(1, (W - pad * 2) / img.width), iw = img.width * k, ih = img.height * k;
+  const c = document.createElement('canvas'); c.width = W; c.height = Math.round(pad * 2 + capH + ih);
+  const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  x.fillStyle = '#1d2433'; x.font = 'bold 28px "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+  x.fillText(caption, pad, pad + 28);
+  x.drawImage(img, (W - iw) / 2, pad + capH, iw, ih);
+  return c;
 }
 
 async function doSave() {
@@ -338,6 +408,7 @@ function render(){
   document.getElementById('cnt').textContent=`예 ${yes} · 아니오 ${no.length} · 미확인 ${ITEMS.length-done}`;
   document.getElementById('progLbl').textContent=`확인 ${done} / ${ITEMS.length}`;
   document.getElementById('progFill').style.width=(done/ITEMS.length*100)+'%';
+  renderPhotos();
   document.getElementById('noAuto').innerHTML=no.length?
     `<ul class="noList">${no.map(([n,t])=>`<li>${n}. ${esc(t)} — 아니오${S.f['memo.'+n]?` (${esc(S.f['memo.'+n])})`:''}</li>`).join('')}</ul>`:'';
 }
