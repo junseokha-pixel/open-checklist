@@ -209,13 +209,22 @@ const ITEMS=[
 const KEY='site-survey-v2';
 let S={st:{},f:{}};
 try{const r=localStorage.getItem(KEY); if(r) S=Object.assign(S,JSON.parse(r));}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S)); return true;}catch(e){return false;}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S,(k,v)=>k==='photos'?undefined:v)); return true;}catch(e){return false;}};
+// 사진은 용량이 커서 IndexedDB에 따로 보관
+const DB=(()=>{let p; return ()=>p||(p=new Promise((ok,fail)=>{const r=indexedDB.open('site-survey',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onsuccess=()=>ok(r.result); r.onerror=()=>fail(r.error);}));})();
+async function idbGet(k){const db=await DB(); return new Promise((ok,fail)=>{const q=db.transaction('kv').objectStore('kv').get(k);
+  q.onsuccess=()=>ok(q.result); q.onerror=()=>fail(q.error);});}
+async function idbSet(k,v){const db=await DB(); return new Promise((ok,fail)=>{const t=db.transaction('kv','readwrite');
+  t.objectStore('kv').put(v,k); t.oncomplete=()=>ok(); t.onerror=t.onabort=()=>fail(t.error);});}
+const PHOTO_KEY='photos-v2';
+const savePhotos=()=>idbSet(PHOTO_KEY,S.photos||{}).then(()=>true,()=>false);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 document.getElementById('list').innerHTML=ITEMS.map(([no,t,grp,det,ref],i)=>`
  ${i===0||ITEMS[i-1][2]!==grp?`<div class="grp">${esc(grp)}</div>`:''}
  <div class="row" data-id="${no}">
-  <span class="no">${no}</span><span class="t">${esc(t)}<span class="det">${esc(det)}</span>${ref?`<span class="ref">※ ${esc(ref)}</span>`:''}${/촬영/.test(det+ref)?`<span class="pho" data-ph="${no}"><label class="pho-btn">사진 첨부 <span class="pho-cnt"></span><input type="file" accept="image/*" multiple hidden></label><span class="pho-list"></span></span>`:''}</span>
+  <span class="no">${no}</span><span class="t">${esc(t)}<span class="det">${esc(det)}</span>${ref?`<span class="ref">※ ${esc(ref)}</span>`:''}<span class="pho" data-ph="${no}"><label class="pho-btn">사진 첨부 <span class="pho-cnt"></span><input type="file" accept="image/*" multiple hidden></label><span class="pho-list"></span></span></span>
   <span class="tog"><button class="y" data-v="y">예</button><button class="n" data-v="n">아니오</button></span>
   <span class="memo"><input type="text" data-k="memo.${no}" placeholder="비고"></span>
  </div>`).join('');
@@ -232,12 +241,12 @@ document.querySelectorAll('[data-k]').forEach(el=>{
 });
 document.getElementById('btnReset').onclick=()=>{
   if(!confirm('모든 체크와 입력값을 지울까요?')) return;
-  S={st:{},f:{},sig:{}}; save(); document.querySelectorAll('[data-k]').forEach(el=>el.value=el.defaultValue);
+  S={st:{},f:{},sig:{}}; save(); savePhotos(); document.querySelectorAll('[data-k]').forEach(el=>el.value=el.defaultValue);
   PADS.forEach(p=>p.clear()); render();
 };
 
-// ===== 사진 첨부 (항목당 최대 3장, 기기 안에서 줄여서 보관) =====
-const PHOTO_MAX=3;
+// ===== 사진 첨부 (항목당 최대 10장, 기기 안에서 줄여서 보관) =====
+const PHOTO_MAX=10;
 const loadImg=src=>new Promise((ok,fail)=>{const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>fail(new Error('img')); i.src=src;});
 async function shrink(file){
   const url=URL.createObjectURL(file);
@@ -263,14 +272,22 @@ document.addEventListener('change',async e=>{
   for(const f of [...inp.files]){
     if(arr.length>=PHOTO_MAX){showToast(`사진은 항목당 ${PHOTO_MAX}장까지 첨부할 수 있어요.`,false); break;}
     try{arr.push(await shrink(f));}catch(_){showToast('사진을 불러오지 못했습니다.',false); continue;}
-    if(!save()){arr.pop(); save(); showToast('저장 공간이 부족해 사진을 더 첨부할 수 없습니다.',false); break;}
+    renderPhotos();
+    if(!(await savePhotos())){arr.pop(); await savePhotos(); showToast('저장 공간이 부족해 사진을 더 첨부할 수 없습니다.',false); break;}
   }
   inp.value=''; renderPhotos();
 });
+// 저장된 사진 불러오기 (예전 버전에서 localStorage에 있던 사진은 옮겨 담음)
+(async()=>{
+  try{ const p=await idbGet(PHOTO_KEY);
+    if(p) S.photos=p; else if(S.photos){ await savePhotos(); save(); }
+  }catch(e){}
+  renderPhotos();
+})();
 document.addEventListener('click',e=>{
   const del=e.target.closest('.pho-del');
   if(del){const id=del.closest('.pho').dataset.ph; if(!confirm('이 사진을 삭제할까요?')) return;
-    S.photos[id].splice(+del.dataset.i,1); save(); renderPhotos(); return;}
+    S.photos[id].splice(+del.dataset.i,1); savePhotos(); renderPhotos(); return;}
   const im=e.target.closest('.pho-th img'); if(im){const w=window.open(); if(w) w.document.write(`<img src="${im.src}" style="max-width:100%">`);}
 });
 
