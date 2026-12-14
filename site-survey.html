@@ -126,6 +126,23 @@ textarea{min-height:110px;resize:vertical}
   .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
   .toast{bottom:120px}
 }
+/* ===== PC 사양 표 ===== */
+.spec{display:grid;grid-template-columns:130px minmax(0,1fr) minmax(0,1fr)}
+.spec>*{padding:6px 10px;border-bottom:1px solid var(--line);min-width:0}
+.spec .sh{background:var(--soft);font-weight:700;font-size:13px;color:var(--muted);text-align:center;padding:8px 10px}
+.spec label{background:var(--soft);font-weight:600;font-size:14px;word-break:keep-all;display:flex;flex-direction:column;justify-content:center}
+.spec label small{font-weight:400;font-size:11px;color:var(--muted);line-height:1.3;margin-top:2px}
+.spec textarea{min-height:64px}
+.spec .pdf-area{min-height:44px}
+select{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:5px;padding:6px 8px}
+.spec-note{font-size:12px;color:var(--muted);padding:8px 14px}
+@media (max-width:640px){
+  .spec{grid-template-columns:64px minmax(0,1fr) minmax(0,1fr)}
+  .spec>*{padding:5px 4px}
+  .spec label{font-size:12px;padding:6px 4px;word-break:keep-all}
+  .spec label small{display:none}
+  .spec input[type=text],.spec select,.spec textarea{font-size:16px;padding:8px 6px}
+}
 @media print{body{background:#fff;font-size:12px}.dock{display:none}.wrap{padding:0}.card{break-inside:avoid}}
 </style>
 </head>
@@ -150,6 +167,20 @@ textarea{min-height:110px;resize:vertical}
   <div class="bar"><h2>현장 체크사항</h2><span class="cnt" id="cnt"></span></div>
   <div class="head-row"><span>No.</span><span>점검 항목 / 세부 확인 기준</span><span>확인 여부</span><span>비고 / 특이사항</span></div>
   <div id="list"></div>
+</div>
+
+<div class="card">
+  <div class="bar"><h2>PC 사양 확인</h2><span class="cnt">10번 항목 기록용</span></div>
+  <div class="spec">
+    <span class="sh">구분</span><span class="sh">포스</span><span class="sh">키오스크</span>
+    <label>CPU<small>설정 › 시스템 › 정보</small></label><div><input type="text" data-k="spec.pos.cpu" placeholder="예: Celeron J1900"></div><div><input type="text" data-k="spec.kiosk.cpu" placeholder="예: Celeron J1900"></div>
+    <label>RAM<small>설치된 RAM</small></label><div><input type="text" data-k="spec.pos.ram" placeholder="예: 4GB"></div><div><input type="text" data-k="spec.kiosk.ram" placeholder="예: 4GB"></div>
+    <label>남은 저장 용량<small>C 드라이브 남은 공간</small></label><div><input type="text" data-k="spec.pos.disk" placeholder="예: 52GB / 120GB"></div><div><input type="text" data-k="spec.kiosk.disk" placeholder="예: 52GB / 120GB"></div>
+    <label>OS 버전<small>설정 › 시스템 › 정보</small></label><div><input type="text" data-k="spec.pos.os" placeholder="예: Win 10 Pro 22H2"></div><div><input type="text" data-k="spec.kiosk.os" placeholder="예: Win 10 Pro 22H2"></div>
+    <label>윈도우 방화벽<small>제어판 › Windows Defender 방화벽</small></label><div><select data-k="spec.pos.fw"><option value="">선택</option><option>사용</option><option>사용 안 함</option><option>확인 불가</option></select></div><div><select data-k="spec.kiosk.fw"><option value="">선택</option><option>사용</option><option>사용 안 함</option><option>확인 불가</option></select></div>
+    <label>다른 설치 프로그램<small>백신, 원격, 다른 포스 프로그램 등</small></label><div><textarea data-k="spec.pos.apps" placeholder="예: V3 Lite, 애니데스크"></textarea></div><div><textarea data-k="spec.kiosk.apps" placeholder="예: V3 Lite, 애니데스크"></textarea></div>
+  </div>
+  <div class="spec-note">장비가 여러 대면 대표 1대를 적고, 다른 장비의 사양은 10번 비고에 적어 주세요.</div>
 </div>
 
 <div class="card">
@@ -184,7 +215,8 @@ const ITEMS=[
  ['6','장비 확인','매장 방문','포스, 키오스크, 프린터 장비 대수 확인','XP나 윈7은 설치 및 관리 안 됨\n사진 촬영'],
  ['7','키오스크 확인','매장 방문','키오스크 모델명, VAN사 및 윈도우 버전 확인\n멀티패드가 아니거나 멀티패드로 구분이 안 될 시 VCAT 사진 촬영','XP나 윈7은 설치 및 관리 안 됨\n사진 촬영'],
  ['8','포스 확인','매장 방문','포스 모델명, 윈도우 버전 및 배달대행사 확인, 멀티패드 촬영','사진 촬영'],
- ['9','프론트캠 확인','매장 방문','프론트캠 설치 위치, 전원부까지 길이 확인','아크릴 높이, 카운터 키오스크 전원 위치 등']
+ ['9','프론트캠 확인','매장 방문','프론트캠 설치 위치, 전원부까지 길이 확인','아크릴 높이, 카운터 키오스크 전원 위치 등'],
+ ['10','PC 사양 확인','매장 방문','포스·키오스크의 CPU, RAM, 남은 저장 용량, OS 버전, 윈도우 방화벽 사용 여부, 다른 설치 프로그램 확인\n아래 \'PC 사양 확인\' 표에 기록','XP나 윈7은 설치 및 관리 안 됨\n사진 촬영 (시스템 정보 화면, 설치된 앱 목록)']
 ];
 const KEY='site-survey-v2';
 let S={st:{},f:{}};
@@ -221,7 +253,7 @@ document.querySelectorAll('[data-k]').forEach(el=>{
 });
 document.getElementById('btnReset').onclick=()=>{
   if(!confirm('모든 체크와 입력값을 지울까요?')) return;
-  S={st:{},f:{}}; save(); savePhotos(); document.querySelectorAll('[data-k]').forEach(el=>el.value=el.defaultValue);
+  S={st:{},f:{}}; save(); savePhotos(); document.querySelectorAll('[data-k]').forEach(el=>el.value=el.tagName==='SELECT'?'':el.defaultValue);
   render();
 };
 
@@ -302,7 +334,7 @@ async function makePdf() {
       const w = doc.querySelector('.wrap'); w.style.paddingBottom = '16px'; w.style.maxWidth = '900px';
       doc.querySelectorAll('[placeholder]').forEach(el => el.removeAttribute('placeholder'));   // 빈 칸 안내문구는 저장하지 않음
       // 입력칸은 한 줄만 보여 긴 글이 잘리므로, 글 상자로 바꿔서 전체 내용과 줄바꿈이 다 보이게 저장
-      doc.querySelectorAll('input[type=text][data-k], textarea[data-k]').forEach(el => {
+      doc.querySelectorAll('input[type=text][data-k], textarea[data-k], select[data-k]').forEach(el => {
         const src = document.querySelector(`[data-k="${el.dataset.k}"]`);
         const box = doc.createElement('div');
         box.className = 'pdf-field' + (el.tagName === 'TEXTAREA' ? ' pdf-area' : '');
